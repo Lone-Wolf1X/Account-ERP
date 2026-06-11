@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nepal Anti-Fraud ERP Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .checkbox-custom:checked + div { background-color: #3b82f6; border-color: #3b82f6; }
+        .checkbox-custom:checked + div svg { display: block; }
+    </style>
+</head>
+<body class="text-slate-800 p-8 max-w-5xl mx-auto">
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 mb-8">
+        <h1 class="text-3xl font-bold text-slate-900 mb-2">Nepal Anti-Fraud ERP</h1>
+        <p class="text-slate-500 mb-6">Master Ecosystem Execution Tracker</p>
+        
+        <!-- Overall Progress -->
+        <div class="mb-2 flex justify-between items-end">
+            <span class="text-sm font-semibold text-slate-700 uppercase tracking-wider">Overall Progress</span>
+            <span id="overall-percentage" class="text-2xl font-bold text-blue-600">0%</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-4 mb-4 overflow-hidden">
+            <div id="overall-progress-bar" class="bg-blue-600 h-4 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+        </div>
+    </div>
+
+    <div id="phases-container" class="space-y-6">
+        <!-- Phases will be injected here by JS -->
+    </div>
+
+    <script>
+        const projectData = [
+            {
+                title: "Phase 1: Infrastructure & DevOps Setup",
+                tasks: [
+                    "Initialize docker-compose.yml for local development",
+                    "Configure PostgreSQL container",
+                    "Configure PgBouncer container (Connection pooling)",
+                    "Configure Redis container (Caching & Queues)"
+                ]
+            },
+            {
+                title: "Phase 2: Backend Foundation (FastAPI)",
+                tasks: [
+                    "Initialize Python Virtual Environment & requirements.txt",
+                    "Setup FastAPI core application structure",
+                    "Setup SQLAlchemy (ORM) and Alembic (Migrations)",
+                    "Configure multi-tenant database connection strategy",
+                    "Setup Celery for background task processing"
+                ]
+            },
+            {
+                title: "Phase 3: Backend Core Engine (Auth & Tenancy)",
+                tasks: [
+                    "Implement JWT Authentication & User Management",
+                    "Implement Role-Based Access Control (RBAC)",
+                    "Create Business/Tenant onboarding logic"
+                ]
+            },
+            {
+                title: "Phase 4: Backend Financial Engine (The Heart)",
+                tasks: [
+                    "Design Database Schema: Accounts, JournalEntries",
+                    "Implement strict Double-Entry accounting logic",
+                    "Implement Scenario logic (Actuals vs. Draft journals)",
+                    "Create API for Trial Balance, P&L, Balance Sheet",
+                    "Ensure strict Audit Logging (prevent hard deletes)"
+                ]
+            },
+            {
+                title: "Phase 5: Backend Billing & Inventory (IRD)",
+                tasks: [
+                    "Design Database Schema: Products, Inventory, Invoices",
+                    "Implement MRP and 13% VAT extraction functions",
+                    "Implement POS Invoicing API (Inward/Outward tracking)",
+                    "Implement Annexure 13 Generation logic"
+                ]
+            },
+            {
+                title: "Phase 6: Frontend Foundation (Next.js)",
+                tasks: [
+                    "Initialize Next.js project with Tailwind CSS & Shadcn",
+                    "Setup Axios/React-Query for API communication",
+                    "Implement Authentication screens (Login, Signup)",
+                    "Build the main Dashboard layout"
+                ]
+            },
+            {
+                title: "Phase 7: Frontend Modules Development",
+                tasks: [
+                    "Build User & Role Management UI",
+                    "Build Chart of Accounts & Ledger UI",
+                    "Build POS / Billing UI",
+                    "Build Inventory Management UI",
+                    "Build Financial Reports UI"
+                ]
+            },
+            {
+                title: "Phase 8: Mobile App Foundation (React Native)",
+                tasks: [
+                    "Initialize React Native (Expo) project",
+                    "Build Authentication & Basic Dashboard",
+                    "Build Mobile POS Interface"
+                ]
+            },
+            {
+                title: "Phase 9: AI & Fraud Detection (Future Scope)",
+                tasks: [
+                    "Setup Python ML environment inside the backend",
+                    "Develop Import Cost vs MRP anomaly detection algorithms"
+                ]
+            }
+        ];
+
+        // Load saved state from LocalStorage
+        const savedState = JSON.parse(localStorage.getItem('erpTrackerState')) || {};
+
+        const container = document.getElementById('phases-container');
+        let totalTasks = 0;
+        let completedTasks = 0;
+
+        function updateProgress() {
+            completedTasks = 0;
+            projectData.forEach((phase, pIndex) => {
+                let phaseCompleted = 0;
+                phase.tasks.forEach((task, tIndex) => {
+                    const isChecked = document.getElementById(`task-${pIndex}-${tIndex}`).checked;
+                    if (isChecked) {
+                        completedTasks++;
+                        phaseCompleted++;
+                    }
+                });
+                
+                const phasePercent = Math.round((phaseCompleted / phase.tasks.length) * 100);
+                document.getElementById(`progress-bar-${pIndex}`).style.width = `${phasePercent}%`;
+                document.getElementById(`progress-text-${pIndex}`).innerText = `${phasePercent}%`;
+            });
+
+            const overallPercent = Math.round((completedTasks / totalTasks) * 100);
+            document.getElementById('overall-progress-bar').style.width = `${overallPercent}%`;
+            document.getElementById('overall-percentage').innerText = `${overallPercent}%`;
+        }
+
+        function saveState() {
+            const state = {};
+            projectData.forEach((phase, pIndex) => {
+                phase.tasks.forEach((task, tIndex) => {
+                    state[`task-${pIndex}-${tIndex}`] = document.getElementById(`task-${pIndex}-${tIndex}`).checked;
+                });
+            });
+            localStorage.setItem('erpTrackerState', JSON.stringify(state));
+            updateProgress();
+        }
+
+        projectData.forEach((phase, pIndex) => {
+            totalTasks += phase.tasks.length;
+            
+            const phaseHTML = `
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-slate-800">${phase.title}</h2>
+                        <span id="progress-text-${pIndex}" class="text-sm font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2 mb-6">
+                        <div id="progress-bar-${pIndex}" class="bg-blue-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="space-y-3">
+                        ${phase.tasks.map((task, tIndex) => {
+                            const taskId = `task-${pIndex}-${tIndex}`;
+                            const isChecked = savedState[taskId] ? 'checked' : '';
+                            return `
+                                <label class="flex items-start cursor-pointer group">
+                                    <div class="relative flex items-center justify-center mt-1">
+                                        <input type="checkbox" id="${taskId}" class="checkbox-custom absolute opacity-0 w-0 h-0" onchange="saveState()" ${isChecked}>
+                                        <div class="w-5 h-5 border-2 border-slate-300 rounded-md bg-white transition-colors group-hover:border-blue-400">
+                                            <svg class="hidden w-3 h-3 text-white mx-auto mt-[2px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                    </div>
+                                    <span class="ml-3 text-slate-600 group-hover:text-slate-900 transition-colors ${isChecked ? 'line-through opacity-70' : ''}" id="text-${taskId}">${task}</span>
+                                </label>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+            container.innerHTML += phaseHTML;
+        });
+
+        // Initial calculation
+        setTimeout(updateProgress, 100);
+
+        // Add strike-through effect dynamically
+        document.addEventListener('change', (e) => {
+            if(e.target.type === 'checkbox') {
+                const textSpan = document.getElementById(`text-${e.target.id}`);
+                if(e.target.checked) {
+                    textSpan.classList.add('line-through', 'opacity-70');
+                } else {
+                    textSpan.classList.remove('line-through', 'opacity-70');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
